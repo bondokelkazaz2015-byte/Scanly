@@ -23,6 +23,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
+        working-directory: scanly
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -31,4 +32,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Scanly-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: scanly/app/build/outputs/apk/debug/*.apk
