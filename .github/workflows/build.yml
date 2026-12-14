@@ -1,37 +1,36 @@
+
 name: Build Scanly APK
 
 on:
-workflow_dispatch:
-push:
-branches: [main, master]
+  workflow_dispatch:
+  push:
+    branches: [main, master]
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Set up JDK
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-  - name: Show project files
-    run: ls -la
+      - name: Build APK
+        working-directory: scanly
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-  - name: Build APK
-    run: |
-      chmod +x gradlew
-      ./gradlew assembleDebug
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: Scanly-APK
-      path: app/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scanly-APK
+          path: scanly/app/build/outputs/apk/debug/*.apk
