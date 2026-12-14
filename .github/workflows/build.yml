@@ -20,17 +20,42 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build APK
-        working-directory: scanly
+      - name: Extract and Build APK
         run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Project ZIP file not found"
+            exit 1
+          fi
+
+          unzip -q "$ZIP_FILE" -d extracted
+
+          WRAPPER=$(find extracted -type f -name gradlew -print -quit)
+
+          if [ -z "$WRAPPER" ]; then
+            echo "Gradle wrapper not found inside ZIP"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$WRAPPER")
+
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
+
+          APK=$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/debug/*.apk' -print -quit)
+
+          if [ -z "$APK" ]; then
+            echo "APK file not found"
+            exit 1
+          fi
+
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp "$APK" "$GITHUB_WORKSPACE/output/Scanly.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Scanly-APK
-          path: scanly/app/build/outputs/apk/debug/*.apk
+          path: output/Scanly.apk
